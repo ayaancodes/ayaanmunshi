@@ -1,6 +1,6 @@
 'use client';
 import Image from 'next/image';
-import { useRef, useState, useEffect, useCallback } from 'react';
+import { useRef, useState, useEffect, useCallback, type KeyboardEvent } from 'react';
 import { score, visibleTableSummary, beginHand, createSession, settleHand, suspendHand, resetBankroll, handReturn, totalBet, payout, allowedActions, playAction, BETS, HAND_STAKE, type Action, type Card, type Round, type GameSession } from '@/lib/blackjack';
 import useMotion from './useMotion';
 
@@ -107,6 +107,14 @@ export default function Blackjack() {
     if (paused.round) setFrame(fullFrame(paused.round, paused));
     setBusy(false); setOpen(false); setHelp(false); trigger.current?.focus();
   }
+  function keepFocus(event: KeyboardEvent<HTMLDialogElement>) {
+    if (event.key !== 'Tab') return;
+    const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), select:not(:disabled), [tabindex="0"]')).filter(element => element.getClientRects().length > 0);
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+  }
   function openGame() {
     setOpen(true); dialog.current?.showModal();
     if (game.current.round) setFrame(fullFrame(game.current.round, game.current));
@@ -128,10 +136,11 @@ export default function Blackjack() {
   const quip = finished ? round?.outcome === 'win' ? ['You came for the portfolio. Stayed to humble me.', 'Okay, card shark.'][Math.max(0, stats.win - 1) % 2] : round?.outcome === 'loss' ? ['Good work. Run it back?', 'Great hand.', 'Cheers. Another round?'][Math.max(0, stats.loss - 1) % 3] : 'Back where we started.' : busy ? 'One card at a time.' : 'The next move is yours.';
   return <>
     <button type="button" className="blackjack-launch" ref={trigger} onClick={openGame} aria-haspopup="dialog"><span className="launch-cards" aria-hidden="true"><i>♥</i><i>♠</i></span><span><strong>Want to play?</strong><small>Stay for a hand of blackjack?</small></span><span className="launch-arrow" aria-hidden="true">↗</span></button>
-    <dialog className="blackjack-dialog" ref={dialog} onClose={close} aria-labelledby="blackjack-title" aria-describedby="blackjack-note">
+    <dialog className="blackjack-dialog" ref={dialog} onClose={close} onKeyDown={keepFocus} aria-labelledby="blackjack-title" aria-describedby="blackjack-note">
       <div className="blackjack-header"><div><span className="game-eyebrow">A LITTLE BREAK</span><h2 id="blackjack-title">Glad you found me.</h2><p id="blackjack-note">Take it easy, it’s just for fun. No stakes :)</p></div><button type="button" className="dialog-close" onClick={() => dialog.current?.close()} aria-label="Close blackjack">×</button></div>
-      <div className="game-toolbar"><span>BLACKJACK <span aria-hidden="true">♠</span> 21</span><button type="button" className="game-info" aria-label="How to play blackjack" aria-expanded={help} aria-controls="blackjack-rules" onClick={() => setHelp(!help)}>?</button></div>
-      <div className="game-wallet"><span><small>PLAY MONEY</small><b>{money(session.balance)}</b></span><span>{round ? `${money(totalBet(round))} on the table` : 'Choose your bet'}<small>Blackjack pays 3:2</small></span></div>
+      <div className="blackjack-top"><div className="game-toolbar"><span>BLACKJACK <span aria-hidden="true">♠</span> 21</span><button type="button" className="game-info" aria-label="How to play blackjack" aria-expanded={help} aria-controls="blackjack-rules" onClick={() => setHelp(!help)}>?</button></div>
+      <div className="game-wallet"><span><small>PLAY MONEY</small><b>{money(session.balance)}</b></span><span>{round ? `${money(totalBet(round))} on the table` : 'Choose your bet'}<small>Blackjack pays 3:2</small></span></div></div>
+      <div className="blackjack-body" role="region" tabIndex={0} aria-label="Blackjack table and rules">
       {help && <div className="blackjack-rules" id="blackjack-rules"><strong>This table’s house rules</strong><p>Get closer to 21 than the dealer without busting. Face cards are 10; aces are 1 or 11. Six decks, freshly shuffled each round. Dealer stands on all 17s, including soft 17, and checks for blackjack before you can double or split.</p><p>Start with $20 in play money; choose $1, $2 or $5 between rounds. A natural blackjack pays 3:2 profit plus your stake back: a $2 bet returns $5 ($3 profit). Other wins pay 1:1 profit plus stake; pushes return the stake. A natural beats any other 21. No real money.</p><p>Double on your first two cards, including 11: match that hand’s bet, take exactly one card, then stand. Double after splitting is allowed. Split matching ranks with an equal extra bet, up to four hands, played left to right. Split aces get one card each and cannot be resplit or doubled. Split 21 is an ordinary 21, not a natural. Extra bets must fit your balance.</p><p>No insurance or surrender at this table. Closing preserves your hand and balance. Tab moves between controls; Escape closes.</p></div>}
       {frame && round && <>
         <div className="card-table">
@@ -144,11 +153,14 @@ export default function Blackjack() {
           })}</div>
         </div>
         <div className="round-message" role="status" aria-live="polite" aria-atomic="true"><p className="round-quip">{quip}</p><p className="round-result">{busy ? 'Dealing…' : round.result}</p><span className="sr-only">{visibleTableSummary(round, frame.playerCounts, frame.dealerCount, frame.reveal)}</span>{finished && <p className="round-payoff">{netMoney(net)} play money overall</p>}</div>
+      </>}
+      </div>
+      {frame && round && <div className="blackjack-controls">
         <div className="game-actions hand-actions"><button type="button" disabled={busy || !actions.hit} onClick={() => move('hit')}>Hit</button><button type="button" disabled={busy || !actions.stand} onClick={() => move('stand')}>Stand</button><button type="button" disabled={busy || !actions.double} onClick={() => move('double')}>Double</button><button type="button" disabled={busy || !actions.split} onClick={() => move('split')}>Split</button></div>
         <div className="next-hand"><label htmlFor="blackjack-bet">Next bet <select id="blackjack-bet" value={bet} disabled={busy || !finished} onChange={event => setBet(Number(event.target.value))}>{BETS.map(value => <option key={value} value={value} disabled={session.balance < value}>{money(value)}</option>)}</select></label><button type="button" disabled={busy || !finished || session.balance < bet} onClick={() => newRound()}>Play again</button></div>
         {exhausted && <div className="game-replenish"><p>Want to keep playing?</p><button type="button" onClick={replenish}>Play with a fresh $20</button></div>}
         <div className="game-stats" aria-label="Individual hands this visit"><span><b>{stats.win}</b> Wins</span><span><b>{stats.loss}</b> Losses</span><span><b>{stats.push}</b> Pushes</span></div>
-      </>}
+      </div>}
     </dialog>
   </>;
 }

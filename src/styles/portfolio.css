@@ -399,3 +399,37 @@ button.chat-link{border:0;background:none;padding:0;cursor:pointer}.contact-dial
 @media(max-width:580px){.player-hands.split-hands{grid-template-columns:1fr}.split-hands .playing-card{width:48px;height:70px}.hand-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.player-hand{padding:8px}.next-hand{gap:9px}.next-hand label{font-size:10px}}
 
 .reading-list{border-top:1px solid #303030;padding-top:20px}.reading-list h3{margin:0 0 12px;color:#d4d4d4;font-size:14px;font-weight:500;line-height:1.6}.reading-list h3>span{color:#969696;font-weight:400}.reading-list ul{list-style:none;margin:0;padding:0}.reading-list li+li{margin-top:10px}.reading-list a{color:#b7b7b7;font-size:13px;line-height:1.7;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}.reading-list a:hover{color:#eee}.reading-list a:focus-visible{outline:2px solid #d4d4d4;outline-offset:4px;border-radius:2px}
+
+/* Keep the table flexible while close, bet and play controls stay in view. */
+.blackjack-dialog{width:min(540px,calc(100% - 24px));height:min(820px,calc(100dvh - 24px));max-height:calc(100dvh - 24px);padding:18px;overflow:hidden;overscroll-behavior:contain}
+.blackjack-dialog[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:10px}
+.blackjack-header h2{font-size:20px}.blackjack-header .dialog-close,.game-info{width:44px;height:44px}
+.blackjack-top{display:flex;align-items:center;gap:12px}.blackjack-top .game-toolbar{margin:0;flex:1;gap:8px}.blackjack-top .game-wallet{margin:0;padding:6px 10px;gap:12px;flex:1.5}.blackjack-top .game-wallet b{font-size:20px}.blackjack-top .game-wallet>span:last-child{font-size:10px}
+.blackjack-body{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:3px}
+.blackjack-body .card-table{padding:12px}.blackjack-body .player-hand{padding:0}.blackjack-body .split-hands .player-hand{padding:6px}
+.blackjack-body .hand-label{margin-bottom:6px}.blackjack-body .table-divider{margin:6px 0}
+.blackjack-body .playing-cards{min-height:clamp(52px,10dvh,88px);gap:6px}.blackjack-body .playing-card{flex-shrink:0;width:clamp(35px,7dvh,58px);height:clamp(50px,10dvh,84px);padding:5px 6px}.blackjack-body .playing-card b{font-size:17px}.blackjack-body .playing-card>span{font-size:23px}
+.blackjack-body .round-message{margin:9px 0 0;min-height:0}.blackjack-body .round-quip{font-size:14px}.blackjack-body .round-result{margin-top:2px}.blackjack-body .round-payoff{margin-top:2px}
+.blackjack-controls .hand-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.blackjack-controls .hand-actions button{padding:8px 4px;min-height:44px;font-size:12px}
+.blackjack-controls .next-hand{margin-top:8px;gap:8px}.blackjack-controls .next-hand button,.blackjack-controls .next-hand select{min-height:44px}.blackjack-controls .game-stats{margin-top:8px;padding-top:6px;gap:20px;font-size:10px}.blackjack-controls .game-stats b{font-size:12px}.blackjack-controls .game-replenish{padding-top:8px;flex-direction:row;align-items:center}.game-replenish button{min-height:44px}
+.preview-aws-logo{background:#fff}.preview-aws-logo img{object-fit:contain;padding:16% 22%}
+@media(max-height:700px){
+ .blackjack-dialog{padding:10px}.blackjack-dialog[open]{gap:6px}.blackjack-header .game-eyebrow{display:none}.blackjack-header h2{font-size:17px}.blackjack-header p{margin:0;font-size:10px}.blackjack-top .game-wallet b{font-size:17px}.blackjack-top .game-wallet{padding:3px 8px}.blackjack-body .dealer-avatar{width:29px;height:29px}.blackjack-body .dealer-avatar img{width:28px;height:28px}.blackjack-body .hand-label{min-height:24px;margin-bottom:4px}.blackjack-body .round-quip{font-size:12px}.blackjack-body .card-table{padding:8px}.blackjack-body .table-divider{font-size:10px;margin:3px 0}.blackjack-controls .game-stats{margin-top:4px;padding-top:3px}.blackjack-controls .next-hand{margin-top:4px}
+}
+@media(max-height:470px) and (min-width:540px){
+ .blackjack-dialog{width:min(820px,calc(100% - 16px));height:calc(100dvh - 16px);max-height:calc(100dvh - 16px)}
+ .blackjack-header p,.blackjack-body .round-quip{display:none}.blackjack-header{align-items:center}.blackjack-top{gap:20px}.blackjack-top .game-wallet{flex:1}.blackjack-top .game-wallet>span{display:flex;align-items:center;gap:8px}.blackjack-top .game-wallet>span:last-child small{margin:0}.blackjack-body .card-table{display:grid;grid-template-columns:1fr 1fr;gap:16px}.blackjack-body .table-divider{display:none}.blackjack-body .player-hands.split-hands{grid-template-columns:repeat(2,minmax(0,1fr))}.blackjack-body .round-message{margin:3px 0 0}.blackjack-controls{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;align-items:center}.blackjack-controls .next-hand{margin:0}.blackjack-controls .game-stats{grid-column:1/-1;margin:0;padding:0;border:0}.blackjack-controls .game-replenish{padding:0}
+}
+@media(max-width:360px){.blackjack-top{gap:6px}.blackjack-top .game-toolbar{font-size:8px;letter-spacing:0}.blackjack-top .game-wallet{gap:6px;padding-inline:6px}.blackjack-top .game-wallet>span:last-child{font-size:9px}.blackjack-top .game-wallet>span:last-child small{font-size:8px}}
+@media(max-height:600px){
+ .blackjack-body .playing-cards{min-height:50px}.blackjack-body .playing-card{width:35px;height:48px}.blackjack-body .playing-card b{font-size:15px}.blackjack-body .playing-card>span{font-size:20px}.blackjack-body .table-divider{height:8px;margin:0;font-size:0}.blackjack-body .round-quip{display:none}
+}
+.blackjack-dialog{height:min(740px,calc(100dvh - 24px))}.blackjack-top .game-info{flex-shrink:0}
+@media(max-height:470px) and (min-width:540px){
+ .blackjack-dialog{height:calc(100dvh - 16px)}.blackjack-body .player-hand .hand-label>span>small{display:inline;margin:0 0 0 6px;line-height:1}.blackjack-body .hand-outcome{margin:3px 0 0;font-size:9px;line-height:1.2}.blackjack-body .round-result{min-height:0;line-height:1.3}.blackjack-body .round-payoff{margin:0;font-size:10px;line-height:1.3}
+}
+
+.blackjack-body .blackjack-rules{max-height:none;overflow:visible}
+@media(max-height:540px) and (min-width:360px){
+ .blackjack-body .card-table{display:grid;grid-template-columns:1fr 1fr;gap:12px}.blackjack-body .table-divider{display:none}.blackjack-body .player-hand .hand-label>span>small{display:inline;margin:0 0 0 6px;line-height:1}.blackjack-body .hand-outcome{margin:3px 0 0;font-size:9px;line-height:1.2}
+}

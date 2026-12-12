@@ -6,6 +6,7 @@ import YardPreview from './YardPreview';
 import type { Work } from '@/content/portfolio';
 
 export default function WorkPreview({ work }: { work: Work }) {
+  if (work.id === 'aws-reinvent' && work.logo) return <div className="work-preview preview-aws-logo"><Image src={work.logo} alt="Amazon Web Services (AWS) logo" fill sizes="(max-width: 580px) 90vw, 480px"/></div>;
   const photo = work.photoPlacement !== 'panel' ? work.photos?.[0] : undefined;
   if (photo) return <div className="work-preview preview-photo" role="img" aria-label={photo.alt}><Image src={photo.src} alt="" fill sizes="(max-width: 580px) 90vw, 650px" quality={95} style={{ objectPosition: photo.position ?? '50% 50%', transform: photo.scale ? `scale(${photo.scale})` : undefined, transformOrigin: '55% 64%' }}/></div>;
   return (
